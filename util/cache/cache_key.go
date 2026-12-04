@@ -11,7 +11,6 @@ import (
 	"pansou/plugin"
 )
 
-// 预计算的哈希值映射
 var (
 	channelHashCache sync.Map // 存储频道列表哈希
 	pluginHashCache  sync.Map // 存储插件列表哈希
@@ -25,12 +24,9 @@ var (
 	allChannelsHash string
 )
 
-// 初始化预计算的哈希值
 func init() {
-	// 预计算空列表的哈希值
 	precomputedHashes.Store("empty_channels", "all")
 	
-	// 预计算所有插件的哈希值
 	allPlugins := plugin.GetRegisteredPlugins()
 	allPluginNames := make([]string, 0, len(allPlugins))
 	for _, p := range allPlugins {
@@ -48,13 +44,10 @@ func init() {
 
 // GenerateTGCacheKey 为TG搜索生成缓存键
 func GenerateTGCacheKey(keyword string, channels []string) string {
-	// 关键词标准化
 	normalizedKeyword := strings.ToLower(strings.TrimSpace(keyword))
 	
-	// 获取频道列表哈希
 	channelsHash := getChannelsHash(channels)
 	
-	// 生成TG搜索特定的缓存键
 	keyStr := fmt.Sprintf("tg:%s:%s", normalizedKeyword, channelsHash)
 	hash := md5.Sum([]byte(keyStr))
 	return hex.EncodeToString(hash[:])
@@ -62,13 +55,10 @@ func GenerateTGCacheKey(keyword string, channels []string) string {
 
 // GeneratePluginCacheKey 为插件搜索生成缓存键
 func GeneratePluginCacheKey(keyword string, plugins []string) string {
-	// 关键词标准化
 	normalizedKeyword := strings.ToLower(strings.TrimSpace(keyword))
 	
-	// 获取插件列表哈希
 	pluginsHash := getPluginsHash(plugins)
 	
-	// 生成插件搜索特定的缓存键
 	keyStr := fmt.Sprintf("plugin:%s:%s", normalizedKeyword, pluginsHash)
 	hash := md5.Sum([]byte(keyStr))
 	return hex.EncodeToString(hash[:])
@@ -76,13 +66,10 @@ func GeneratePluginCacheKey(keyword string, plugins []string) string {
 
 // GenerateCacheKey 根据所有影响搜索结果的参数生成缓存键
 func GenerateCacheKey(keyword string, channels []string, sourceType string, plugins []string) string {
-	// 关键词标准化
 	normalizedKeyword := strings.ToLower(strings.TrimSpace(keyword))
 	
-	// 获取频道列表哈希
 	channelsHash := getChannelsHash(channels)
 	
-	// 源类型处理
 	if sourceType == "" {
 		sourceType = "all"
 	}
@@ -93,17 +80,14 @@ func GenerateCacheKey(keyword string, channels []string, sourceType string, plug
 		// 对于只搜索Telegram的请求，忽略插件参数
 		pluginsHash = "none"
 	} else {
-		// 获取插件列表哈希
 		pluginsHash = getPluginsHash(plugins)
 	}
 	
-	// 生成最终缓存键
 	keyStr := fmt.Sprintf("%s:%s:%s:%s", normalizedKeyword, channelsHash, sourceType, pluginsHash)
 	hash := md5.Sum([]byte(keyStr))
 	return hex.EncodeToString(hash[:])
 }
 
-// 获取或计算频道哈希
 func getChannelsHash(channels []string) string {
 	if channels == nil || len(channels) == 0 {
 		// 使用预计算的所有频道哈希
@@ -119,7 +103,6 @@ func getChannelsHash(channels []string) string {
 		copy(channelsCopy, channels)
 		sort.Strings(channelsCopy)
 		
-		// 直接返回排序后的字符串连接
 		return strings.Join(channelsCopy, ",")
 	}
 	
@@ -129,22 +112,17 @@ func getChannelsHash(channels []string) string {
 	sort.Strings(channelsCopy)
 	key := strings.Join(channelsCopy, ",")
 	
-	// 尝试从缓存获取
 	if hash, ok := channelHashCache.Load(key); ok {
 		return hash.(string)
 	}
 	
-	// 计算哈希
 	hash := calculateListHash(channelsCopy)
 	
-	// 存入缓存
 	channelHashCache.Store(key, hash)
 	return hash
 }
 
-// 获取或计算插件哈希
 func getPluginsHash(plugins []string) string {
-	// 检查是否为空列表
 	if plugins == nil || len(plugins) == 0 {
 		// 使用预计算的所有插件哈希
 		if hash, ok := precomputedHashes.Load("all_plugins"); ok {
@@ -153,7 +131,6 @@ func getPluginsHash(plugins []string) string {
 		return allPluginsHash
 	}
 	
-	// 检查是否有空字符串元素
 	hasNonEmptyPlugin := false
 	for _, p := range plugins {
 		if p != "" {
@@ -180,7 +157,6 @@ func getPluginsHash(plugins []string) string {
 		}
 		sort.Strings(pluginsCopy)
 		
-		// 直接返回排序后的字符串连接
 		return strings.Join(pluginsCopy, ",")
 	}
 	
@@ -194,20 +170,16 @@ func getPluginsHash(plugins []string) string {
 	sort.Strings(pluginsCopy)
 	key := strings.Join(pluginsCopy, ",")
 	
-	// 尝试从缓存获取
 	if hash, ok := pluginHashCache.Load(key); ok {
 		return hash.(string)
 	}
 	
-	// 计算哈希
 	hash := calculateListHash(pluginsCopy)
 	
-	// 存入缓存
 	pluginHashCache.Store(key, hash)
 	return hash
 }
 
-// 计算列表的哈希值
 func calculateListHash(items []string) string {
 	h := md5.New()
 	for _, item := range items {
@@ -219,10 +191,8 @@ func calculateListHash(items []string) string {
 // GenerateCacheKeyV2 根据所有影响搜索结果的参数生成缓存键
 // 为保持向后兼容，保留原函数，但标记为已弃用
 func GenerateCacheKeyV2(keyword string, channels []string, sourceType string, plugins []string) string {
-	// 关键词标准化：去除首尾空格，转为小写
 	normalizedKeyword := strings.ToLower(strings.TrimSpace(keyword))
 	
-	// 频道处理
 	var channelsStr string
 	if channels != nil && len(channels) > 0 {
 		channelsCopy := make([]string, len(channels))
@@ -233,7 +203,6 @@ func GenerateCacheKeyV2(keyword string, channels []string, sourceType string, pl
 		channelsStr = "all"
 	}
 	
-	// 插件处理
 	var pluginsStr string
 	if plugins != nil && len(plugins) > 0 {
 		pluginsCopy := make([]string, len(plugins))
@@ -244,15 +213,12 @@ func GenerateCacheKeyV2(keyword string, channels []string, sourceType string, pl
 		pluginsStr = "all"
 	}
 	
-	// 源类型处理
 	if sourceType == "" {
 		sourceType = "all"
 	}
 	
-	// 生成缓存键字符串
 	keyStr := fmt.Sprintf("v2:%s:%s:%s:%s", normalizedKeyword, channelsStr, sourceType, pluginsStr)
 	
-	// 计算MD5哈希
 	hash := md5.Sum([]byte(keyStr))
 	return hex.EncodeToString(hash[:])
 }
@@ -265,7 +231,6 @@ func GenerateCacheKeyLegacy(query string, filters map[string]string) string {
 		return GenerateCacheKey(query, nil, "", nil)
 	}
 	
-	// 创建包含查询和所有过滤器的字符串
 	keyStr := query
 
 	// 按字母顺序排序过滤器键，确保相同的过滤器集合总是产生相同的键
@@ -275,12 +240,10 @@ func GenerateCacheKeyLegacy(query string, filters map[string]string) string {
 	}
 	sort.Strings(keys)
 
-	// 添加过滤器到键字符串
 	for _, k := range keys {
 		keyStr += "|" + k + "=" + filters[k]
 	}
 
-	// 计算MD5哈希
 	hash := md5.Sum([]byte(keyStr))
 	return hex.EncodeToString(hash[:])
 } 

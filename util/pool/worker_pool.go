@@ -31,7 +31,6 @@ func NewWorkerPool(maxWorkers int) *WorkerPool {
 		cancel:     cancel,
 	}
 	
-	// 启动工作者
 	pool.startWorkers()
 	
 	return pool
@@ -49,13 +48,11 @@ func NewWorkerPoolWithContext(ctx context.Context, maxWorkers int) *WorkerPool {
 		cancel:     cancel,
 	}
 	
-	// 启动工作者
 	pool.startWorkers()
 	
 	return pool
 }
 
-// startWorkers 启动工作者协程
 func (p *WorkerPool) startWorkers() {
 	for i := 0; i < p.maxWorkers; i++ {
 		p.wg.Add(1)
@@ -69,7 +66,6 @@ func (p *WorkerPool) startWorkers() {
 						return
 					}
 					
-					// 执行任务并发送结果
 					result := task()
 					p.results <- result
 					
@@ -90,7 +86,6 @@ func (p *WorkerPool) Submit(task Task) {
 func (p *WorkerPool) GetResults(count int) []interface{} {
 	results := make([]interface{}, 0, count)
 	
-	// 收集指定数量的结果
 	for i := 0; i < count; i++ {
 		select {
 		case result := <-p.results:
@@ -125,21 +120,17 @@ func ExecuteBatch(tasks []Task, maxWorkers int) []interface{} {
 		return []interface{}{}
 	}
 	
-	// 如果任务数量少于工作者数量，调整工作者数量
 	if len(tasks) < maxWorkers {
 		maxWorkers = len(tasks)
 	}
 	
-	// 创建工作池
 	pool := NewWorkerPool(maxWorkers)
 	defer pool.Close()
 	
-	// 提交所有任务
 	for _, task := range tasks {
 		pool.Submit(task)
 	}
 	
-	// 获取所有结果
 	return pool.GetResults(len(tasks))
 } 
 
@@ -149,24 +140,19 @@ func ExecuteBatchWithTimeout(tasks []Task, maxWorkers int, timeout time.Duration
 		return []interface{}{}
 	}
 	
-	// 如果任务数量少于工作者数量，调整工作者数量
 	if len(tasks) < maxWorkers {
 		maxWorkers = len(tasks)
 	}
 	
-	// 创建带超时的上下文
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	
-	// 创建工作池
 	pool := NewWorkerPoolWithContext(ctx, maxWorkers)
 	defer pool.Close()
 	
-	// 提交所有任务
 	for _, task := range tasks {
 		select {
 		case pool.taskQueue <- task:
-			// 任务提交成功
 		case <-ctx.Done():
 			// 超时或取消，停止提交更多任务
 			return pool.GetResults(len(tasks))

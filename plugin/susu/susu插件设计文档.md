@@ -1066,41 +1066,11 @@ if exists {
 
 #### 8.2.1 单元测试用例
 
-以 decodeJWTURL 函数为例，设计以下测试用例：
+以 `decodeJWTURL` 为例，使用合成数据测试：
 
-```go
-func TestDecodeJWTURL(t *testing.T) {
-    plugin := NewSusuAsyncPlugin()
-    
-    // 测试用例1：正常的JWT token
-    token1 := "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczpcL1wvc3VzdWlmYS5jb20iLCJpYXQiOjE3NTMxNzgyMTYsIm5iZiI6MTc1MzE3ODIxNiwiZXhwIjoxNzUzMTc4NTE2LCJkYXRhIjp7InVybCI6Imh0dHBzOlwvXC9jYWl5dW4uMTM5LmNvbVwvbVwvaT8yalFYbXNmc01mRHUzIiwidXNlcl9pZCI6MCwicG9zdF9pZCI6IjE4ODkyIiwiaW5kZXgiOiIwIiwiaSI6IjAifX0.x14hn2sCcNC4WMZ9UAG8a89ldA8eHZ2Qw-dJsWqefog"
-    expectedURL1 := "https://caiyun.139.com/m/i?2jQXmsfsMfDu3"
-    
-    url1, err1 := plugin.decodeJWTURL(token1)
-    if err1 != nil {
-        t.Errorf("解析正常JWT token失败: %v", err1)
-    }
-    if url1 != expectedURL1 {
-        t.Errorf("解析结果不匹配，期望: %s, 实际: %s", expectedURL1, url1)
-    }
-    
-    // 测试用例2：无效的JWT token
-    token2 := "invalid-token"
-    _, err2 := plugin.decodeJWTURL(token2)
-    if err2 == nil {
-        t.Error("解析无效JWT token应该返回错误，但没有")
-    }
-    
-    // 测试用例3：缓存命中
-    url3, err3 := plugin.decodeJWTURL(token1)
-    if err3 != nil {
-        t.Errorf("缓存命中解析失败: %v", err3)
-    }
-    if url3 != expectedURL1 {
-        t.Errorf("缓存命中解析结果不匹配，期望: %s, 实际: %s", expectedURL1, url3)
-    }
-}
-```
+1. 使用测试 URL 构造样例，确认解码后返回原 URL。
+2. 输入格式错误的 token，确认返回错误。
+3. 重复解析同一个样例，确认缓存命中且结果一致。
 
 #### 8.2.2 集成测试用例
 

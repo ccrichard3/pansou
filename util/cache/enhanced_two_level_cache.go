@@ -31,7 +31,6 @@ func NewEnhancedTwoLevelCache() (*EnhancedTwoLevelCache, error) {
 		return nil, err
 	}
 
-	// 创建序列化器
 	serializer := NewGobSerializer()
 
 	// 设置内存缓存的磁盘缓存引用，用于LRU淘汰时的备份
@@ -46,13 +45,11 @@ func NewEnhancedTwoLevelCache() (*EnhancedTwoLevelCache, error) {
 
 // Set 设置缓存
 func (c *EnhancedTwoLevelCache) Set(key string, data []byte, ttl time.Duration) error {
-	// 获取当前时间作为最后修改时间
 	now := time.Now()
 	
 	// 先设置内存缓存（这是快速操作，直接在当前goroutine中执行）
 	c.memory.SetWithTimestamp(key, data, ttl, now)
 	
-	// 异步设置磁盘缓存（这是IO操作，可能较慢）
 	go func(k string, d []byte, t time.Duration) {
 		// 使用独立的goroutine写入磁盘，避免阻塞调用者
 		_ = c.disk.Set(k, d, t)
@@ -65,7 +62,6 @@ func (c *EnhancedTwoLevelCache) Set(key string, data []byte, ttl time.Duration) 
 func (c *EnhancedTwoLevelCache) SetMemoryOnly(key string, data []byte, ttl time.Duration) error {
 	now := time.Now()
 	
-	// 只更新内存缓存，不触发磁盘写入
 	c.memory.SetWithTimestamp(key, data, ttl, now)
 	
 	return nil
@@ -75,7 +71,6 @@ func (c *EnhancedTwoLevelCache) SetMemoryOnly(key string, data []byte, ttl time.
 func (c *EnhancedTwoLevelCache) SetBothLevels(key string, data []byte, ttl time.Duration) error {
 	now := time.Now()
 	
-	// 同步更新内存缓存
 	c.memory.SetWithTimestamp(key, data, ttl, now)
 	
 	// 同步更新磁盘缓存，确保数据立即写入
@@ -94,13 +89,11 @@ func (c *EnhancedTwoLevelCache) SetWithFinalFlag(key string, data []byte, ttl ti
 // Get 获取缓存
 func (c *EnhancedTwoLevelCache) Get(key string) ([]byte, bool, error) {
 	
-	// 检查内存缓存
 	data, _, memHit := c.memory.GetWithTimestamp(key)
 	if memHit {
 		return data, true, nil
 	}
 
-    // 尝试从磁盘读取数据
 	diskData, diskHit, diskErr := c.disk.Get(key)
 	if diskErr == nil && diskHit {
 		// 磁盘缓存命中，更新内存缓存
@@ -115,19 +108,15 @@ func (c *EnhancedTwoLevelCache) Get(key string) ([]byte, bool, error) {
 
 // Delete 删除缓存
 func (c *EnhancedTwoLevelCache) Delete(key string) error {
-	// 从内存缓存删除
 	c.memory.Delete(key)
 	
-	// 从磁盘缓存删除
 	return c.disk.Delete(key)
 }
 
 // Clear 清空所有缓存
 func (c *EnhancedTwoLevelCache) Clear() error {
-	// 清空内存缓存
 	c.memory.Clear()
 	
-	// 清空磁盘缓存
 	return c.disk.Clear()
 }
 
@@ -147,13 +136,11 @@ func (c *EnhancedTwoLevelCache) GetSerializer() Serializer {
 
 // FlushMemoryToDisk 将内存缓存中的所有数据刷新到磁盘
 func (c *EnhancedTwoLevelCache) FlushMemoryToDisk() error {
-	// 获取内存缓存中的所有键值对
 	allItems := c.memory.GetAllItems()
 	
 	var lastErr error
 	
 	for key, item := range allItems {
-		// 同步写入到磁盘缓存
 		if err := c.disk.Set(key, item.Data, item.TTL); err != nil {
 			fmt.Printf("[内存同步] 同步失败: %s -> %v\n", key, err)
 			lastErr = err

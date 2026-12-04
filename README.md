@@ -200,8 +200,8 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w -extldflags '-sta
 ```
 [program:pansou]
 environment=PORT=8888,CHANNELS="tgsearchers4,Aliyun_4K_Movies,bdbdndn11,yunpanx,bsbdbfjfjff,yp123pan,sbsbsnsqq,yunpanxunlei,tianyifc,BaiduCloudDisk,txtyzy,peccxinpd,gotopan,PanjClub,kkxlzy,baicaoZY,MCPH01,bdwpzhpd,ysxb48,jdjdn1111,yggpan,MCPH086,zaihuayun,Q66Share,Oscar_4Kmovies,ucwpzy,shareAliyun,alyp_1,dianyingshare,Quark_Movies,XiangxiuNBB,ydypzyfx,ucquark,xx123pan,yingshifenxiang123,zyfb123,tyypzhpd,tianyirigeng,cloudtianyi,hdhhd21,Lsp115,oneonefivewpfx,qixingzhenren,taoxgzy,Channel_Shares_115,tyysypzypd,vip115hot,wp123zy,yunpan139,yunpan189,yunpanuc,yydf_hzl,leoziyuan,pikpakpan,Q_dongman,yoyokuakeduanju",ENABLED_PLUGINS="labi,zhizhen,shandian,duoduo,muou"
-command=/home/work/pansou/pansou
-directory=/home/work/pansou
+command=/opt/pansou/pansou
+directory=/opt/pansou
 autostart=true
 autorestart=true
 startsecs=5
@@ -220,7 +220,7 @@ killasgroup=true
 ```
 server {
     listen 80;
-    server_name pansou.252035.xyz;
+    server_name pansou.example.com;
 
     # 将 HTTP 重定向到 HTTPS
     return 301 https://$host$request_uri;
@@ -230,13 +230,13 @@ limit_req_zone $binary_remote_addr zone=api_limit:10m rate=60r/m;
 
 server {
     listen 443 ssl http2;
-    server_name pansou.252035.xyz;
+    server_name pansou.example.com;
 
-    access_log /home/work/logs/pansou.log;
+    access_log /var/log/nginx/pansou.log;
 
     # 证书和密钥路径
-    ssl_certificate /etc/letsencrypt/live/252035.xyz/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/252035.xyz/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/pansou.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/pansou.example.com/privkey.pem;
 
     # 增强 SSL 安全性
     ssl_protocols TLSv1.2 TLSv1.3;

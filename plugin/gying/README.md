@@ -22,8 +22,9 @@ Gying 是 PanSou 的搜索插件，用于抓取 Gying 站点的影视资源。�
 
 ### 步骤1: 启动服务
 
+在仓库根目录执行：
+
 ```bash
-cd /Users/macbookpro/Desktop/fish2018/pansou
 go run main.go
 
 # 或者编译后运行

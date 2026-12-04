@@ -8,7 +8,7 @@
 - **Headers**: 
   - `Referer: https://www.yunso.net/`
   - `User-Agent: Mozilla/5.0...`
-- **Token提取**: 从返回HTML中匹配 `const DToken = "42b63a003f80bd5ff0a731fcd2a49fd40aefb5e96a46d546abbf92094da54763";`
+- **Token提取**: 从返回HTML中匹配 `const DToken = "<TOKEN>";`
 
 ### 第二步：执行搜索
 - **请求URL**: `https://www.yunso.net/api/validate/searchX2`

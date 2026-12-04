@@ -20,8 +20,9 @@ QQPD是PanSou的QQ频道搜索插件，支持多用户登录QQ频道并配置频
 
 ### 步骤1: 启动服务
 
+在仓库根目录执行：
+
 ```bash
-cd /Users/macbookpro/Desktop/fish2018/pansou
 ENABLED_PLUGINS=qqpd go run main.go
 
 # 或者编译后运行
